@@ -18,18 +18,18 @@ Base URL: `https://<your-worker>.workers.dev`
 健康檢查。`d1.status` 非 `ok` 時回 503。
 
 ```json
-{ "ok": true, "service": "agent-push", "version": "0.2.0", "d1": { "status": "ok", "latency_ms": 2 }, "ts": "…" }
+{ "ok": true, "service": "agent-push", "version": "0.2.1", "d1": { "status": "ok", "latency_ms": 2 }, "ts": "…" }
 ```
 
 ### `GET /api/config`
 回傳 VAPID 公鑰，訂閱頁用它 `pushManager.subscribe`。
 
 ```json
-{ "ok": true, "service": "agent-push", "version": "0.2.0", "vapidPublicKey": "BMzy…PUw" }
+{ "ok": true, "service": "agent-push", "version": "0.2.1", "vapidPublicKey": "<your-vapid-public-key>" }
 ```
 
 ### `GET /api/version`
-`{ "service": "agent-push", "version": "0.2.0" }`
+`{ "service": "agent-push", "version": "0.2.1" }`
 
 ### `POST /api/subscribe`
 用一次性配對碼把一部裝置綁定到某 handle。**唔需要** API key（配對碼本身就是憑證）。
@@ -88,7 +88,7 @@ Base URL: `https://<your-worker>.workers.dev`
   "handle": "your-handle",
   "title": "Build finished",
   "body": "123 tests passed",
-  "url": "/builds/42",
+  "url": "/builds/42",          // 必須係 /path 或 https:// URL，其他一律 400
   "device_id": "dev_…",        // 可選：只發一部
   "urgency": "normal",          // very-low | low | normal | high
   "ttl_seconds": 86400,
@@ -102,7 +102,7 @@ Base URL: `https://<your-worker>.workers.dev`
 ```
 
 `outcome`：`ok` / `gone`（push 服務回 404/410，DB 自動 revoke）/ `retryable`（429 或 5xx，重試一次）/ `error`（其他 4xx）。
-`ok` 只在至少一部成功時為 true；全部失敗時 HTTP 仍 200，但 CLI 會 exit 1。
+回應 HTTP 一律 **200**（即使全部失敗）；`ok` 只在至少一部成功時為 true，全部失敗時 CLI 會 exit 1。
 
 限流：每個 key 60/分鐘、每個 handle 20/分鐘。
 

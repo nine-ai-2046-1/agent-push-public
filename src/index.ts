@@ -184,6 +184,19 @@ async function handlePair(request: Request, env: Env): Promise<Response> {
   );
 }
 
+/**
+ * Notification deep links: same-origin paths ("/builds/42") or absolute https URLs.
+ * Rejects protocol-relative ("//evil"), javascript:, data:, http:.
+ */
+function isSafeLink(value: string): boolean {
+  if (value.startsWith("/") && !value.startsWith("//")) return true;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 async function handleSend(request: Request, env: Env, url: URL): Promise<Response> {
   requireMethod(request, ["POST"]);
   const keyId = await requireApiKey(request, env);
@@ -192,6 +205,7 @@ async function handleSend(request: Request, env: Env, url: URL): Promise<Respons
   const title = requireString(body, "title", 200);
   const text = optionalString(body, "body", 1000) ?? "";
   const link = optionalString(body, "url", 512) ?? "/";
+  if (!isSafeLink(link)) throw ERR.badRequest("url must be a /path or an https:// URL");
   const deviceId = optionalString(body, "device_id", 96);
   const ttlSeconds = Number(body.ttl_seconds ?? 86_400);
   const urgency = optionalString(body, "urgency", 16) ?? "normal";
@@ -363,7 +377,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return json({
       ok: true,
       service: SERVICE,
-      version: env.SERVICE_VERSION ?? "0.2.0",
+      version: env.SERVICE_VERSION ?? "0.2.1",
       vapidPublicKey: vapidPublicKey(vapidConfig(env)),
     });
   }
@@ -375,7 +389,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       {
         ok: healthy,
         service: SERVICE,
-        version: env.SERVICE_VERSION ?? "0.2.0",
+        version: env.SERVICE_VERSION ?? "0.2.1",
         d1,
         ts: new Date().toISOString(),
       },
@@ -384,7 +398,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
   if (path === "/api/version") {
     requireMethod(request, ["GET", "HEAD"]);
-    return json({ service: SERVICE, version: env.SERVICE_VERSION ?? "0.2.0" });
+    return json({ service: SERVICE, version: env.SERVICE_VERSION ?? "0.2.1" });
   }
 
   if (path === "/api/admin/keys") return handleAdminKeys(request, env, ip);

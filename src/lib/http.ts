@@ -41,8 +41,9 @@ export function errorResponse(error: unknown): Response {
   if (error instanceof ApiError) {
     return json({ ok: false, error: { code: error.code, message: error.message } }, error.status);
   }
-  const message = error instanceof Error ? error.message : String(error);
-  return json({ ok: false, error: { code: "E5001", message } }, 500);
+  // Never leak internals to the caller: stack/detail goes to the Worker log only.
+  console.error("unhandled_error", error instanceof Error ? error.stack ?? error.message : String(error));
+  return json({ ok: false, error: { code: "E5001", message: "Internal error" } }, 500);
 }
 
 export async function readJson(request: Request, limit = 16 * 1024): Promise<Record<string, unknown>> {

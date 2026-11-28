@@ -20,6 +20,9 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+const VERSION = JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8")).version;
 
 const CONFIG_PATH =
   process.env.AGENT_PUSH_CONFIG ??
@@ -317,6 +320,10 @@ config file: ${CONFIG_PATH}
 
 async function main() {
   const { flags, positional } = parseArgs(process.argv.slice(2));
+  if (flags.version || flags.v || positional[0] === "version") {
+    console.log(`agent-push ${VERSION}`);
+    return;
+  }
   const name = positional[0] ?? "help";
   const command = commands[name];
   if (!command) {

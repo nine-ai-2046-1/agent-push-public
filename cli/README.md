@@ -5,6 +5,10 @@ Zero-dependency CLI for the Agent Push Worker . Node 18+ (built-in `fetch`).
 ## Install
 
 ```bash
+agent-push --version           # prints agent-push 0.2.1
+```
+
+```bash
 cd agent-push
 git pull            # or your local checkout
 npm link            # exposes `agent-push` on PATH
@@ -76,5 +80,5 @@ agent-push devices --handle your-handle
 - `doctor` → 8/8 pass
 - `init` → config written, `drwx------` / `-rw-------` confirmed with `stat`
 - `pair` → `ZFTYGELC` (600s)
-- `send` → `HTTP 201`, `attempts 1`, `ok_count 1`
+- `send` → `HTTP 200`, `attempts 1`, `ok_count 1` (200 even when some devices fail)
 - negative: no config → `No Worker URL configured…` exit 1; revoked device → `HTTP 410 E4101` exit 1

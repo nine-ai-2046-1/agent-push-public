@@ -12,7 +12,7 @@ enabled = true
 crons = ["0 4 * * *"]
 
 [vars]
-SERVICE_VERSION = "0.2.0"
+SERVICE_VERSION = "0.2.1"
 VAPID_SUBJECT = "mailto:admin@example.com"
 VAPID_PUBLIC_KEY = "REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY"
 

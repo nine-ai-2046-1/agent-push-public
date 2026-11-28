@@ -74,7 +74,7 @@ agent-push sends --handle your-handle
 
 | 情況 | stdout | exit |
 |---|---|---|
-| 全部成功 | `ok 1 fail 0`，HTTP 201 | 0 |
+| 全部成功 | `ok 1 fail 0`，HTTP 200 | 0 |
 | 全部失敗（如裝置已失效） | `ok 0 fail 1` | **1** |
 | 裝置被 push service 判 410 | `gone (pruned)`，DB 自動 revoke | 1 |
 | 配對碼過期／已用 | HTTP 410 E4101 | 1 |
