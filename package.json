@@ -1,0 +1,35 @@
+{
+  "name": "agent-push",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nine-ai-2046-1/agent-push-public.git"
+  },
+  "bin": {
+    "agent-push": "cli/agent-push.mjs"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create agent-push-db",
+    "db:migrate:local": "wrangler d1 migrations apply agent-push-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply agent-push-db --remote",
+    "typecheck": "tsc --noEmit",
+    "cli": "node cli/agent-push.mjs",
+    "verify:push": "node scripts/verify-push.mjs",
+    "e2e": "node scripts/e2e-live.mjs",
+    "drill": "node scripts/abuse-drill.mjs",
+    "verify:skill": "node skill/verify-skill.mjs",
+    "verify:all": "npm run typecheck && npm run verify:push && npm run verify:skill"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.0.0",
+    "esbuild": "^0.28.2",
+    "http_ece": "^1.2.1",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.0.0"
+  }
+}

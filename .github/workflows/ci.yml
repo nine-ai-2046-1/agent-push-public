@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: install deps
+        run: npm ci
+      - name: typecheck
+        run: npx tsc --noEmit
+      - name: build verification bundles from src
+        run: |
+          npx esbuild src/lib/webpush.ts --bundle --format=esm --platform=neutral --outfile=scripts/build/webpush.mjs
+          npx esbuild src/lib/vapid.ts --bundle --format=esm --platform=neutral --outfile=scripts/build/vapid.mjs
+      - name: crypto self-test (http_ece cross-check + VAPID JWT)
+        run: node scripts/verify-push.mjs

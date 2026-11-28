@@ -1,0 +1,23 @@
+# Template: copy to wrangler.toml and fill in the blanks.
+# wrangler.toml itself is gitignored so real account/D1 ids never get committed.
+name = "agent-push"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[observability]
+enabled = true
+
+# Daily housekeeping for rate-limit windows + expired pair codes.
+[triggers]
+crons = ["0 4 * * *"]
+
+[vars]
+SERVICE_VERSION = "0.2.0"
+VAPID_SUBJECT = "mailto:admin@example.com"
+VAPID_PUBLIC_KEY = "REPLACE_WITH_YOUR_VAPID_PUBLIC_KEY"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "agent-push-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
